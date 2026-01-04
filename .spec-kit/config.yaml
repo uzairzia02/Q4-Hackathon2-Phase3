@@ -1,0 +1,71 @@
+# Spec-Kit Configuration for hackathon-todo
+
+project:
+  name: hackathon-todo
+  version: 1.0.0
+  description: "Full-stack web application transforming console todo app to multi-user web app with authentication"
+  type: full-stack
+
+specifications:
+  directory: specs/
+  formats:
+    - markdown
+    - openapi
+
+technology:
+  frontend:
+    framework: nextjs
+    version: "16.0.10"
+    language: typescript
+    styling: tailwindcss
+  backend:
+    framework: fastapi
+    language: python
+    orm: sqlmodel
+  database:
+    type: postgresql
+    provider: neon
+  authentication:
+    service: better-auth
+    type: jwt
+
+structure:
+  enforced: true
+  template: |
+    hackathon-todo/
+    ├── .spec-kit/config.yaml           (Spec-Kit configuration)
+    ├── specs/                           (All specifications - central source of truth)
+    │   ├── overview.md
+    │   ├── architecture.md
+    │   ├── features/
+    │   ├── api/
+    │   ├── database/
+    │   └── ui/
+    ├── CLAUDE.md                        (Root context for Claude Code)
+    ├── frontend/                        (Next.js 16.0.10 app)
+    │   ├── CLAUDE.md
+    │   ├── src/
+    │   ├── public/
+    │   └── package.json
+    ├── backend/                         (FastAPI application)
+    │   ├── CLAUDE.md
+    │   ├── main.py
+    │   ├── models.py
+    │   ├── routes/
+    │   ├── db.py
+    │   ├── .env                         (Database credentials, BETTER_AUTH_SECRET)
+    │   └── pyproject.toml
+    ├── docker-compose.yml
+    └── README.md
+
+development:
+  workflow:
+    - spec-driven
+    - test-first
+    - incremental-delivery
+  principles:
+    - virtual-environment-mandatory
+    - jwt-authentication-enforcement
+    - user-isolation-requirement
+    - type-safety-enforcement
+    - monorepo-structure-compliance
