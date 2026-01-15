@@ -1,14 +1,17 @@
-# hackathon-todo
+# AI Chatbot with MCP Tools Integration
 
-A full-stack web application that transforms a console-based todo app into a modern, multi-user web application with persistent storage and authentication.
+A full-stack web application featuring an AI-powered chatbot with MCP (Model Context Protocol) tools integration, transforming a console-based todo app into a modern, multi-user web application with persistent storage and authentication.
 
 ## Features
 
-- **Multi-user support**: Each user has their own private tasks
+- **AI Chatbot**: Intelligent chat interface powered by multiple LLM providers (OpenAI, Gemini, Cohere)
+- **MCP Tools Integration**: Advanced Model Context Protocol tools for enhanced AI capabilities
+- **Multi-user support**: Each user has their own private tasks and conversations
 - **Task management**: Create, read, update, and delete tasks
 - **Authentication**: Secure login and registration with JWT tokens
 - **Responsive UI**: Works on desktop and mobile devices
 - **Filtering and sorting**: Organize tasks by status and other criteria
+- **Rate Limiting**: Protection against API abuse with configurable limits
 
 ## Technology Stack
 
@@ -16,6 +19,8 @@ A full-stack web application that transforms a console-based todo app into a mod
 - **Backend**: FastAPI (Python), SQLModel ORM
 - **Database**: Neon Serverless PostgreSQL
 - **Authentication**: Better Auth with JWT tokens
+- **AI Services**: OpenAI, Google Gemini, Cohere APIs
+- **MCP Tools**: Model Context Protocol integration for advanced AI interactions
 - **Package Managers**: npm (frontend), uv (backend)
 - **Containerization**: Docker with docker-compose.yml
 
@@ -26,6 +31,7 @@ A full-stack web application that transforms a console-based todo app into a mod
 - uv package manager for Python
 - Docker and Docker Compose (for containerized deployment)
 - A Neon Serverless PostgreSQL account
+- API keys for OpenAI, Google Gemini, and/or Cohere (optional, for AI features)
 
 ## Setup
 
@@ -33,7 +39,7 @@ A full-stack web application that transforms a console-based todo app into a mod
 
 ```bash
 git clone <your-repo-url>
-cd hackathon-todo
+cd Q4-Hackathon2-Phase3
 ```
 
 ### 2. Backend Setup
@@ -49,20 +55,17 @@ source venv/bin/activate  # On Windows: venv\Scripts\activate
 Install required packages:
 
 ```bash
-uv add fastapi
-uv add pydantic
-uv add sqlmodel
-uv add psycopg2
-uv add uuid
-uv add python-dotenv
-uv add better-exceptions
+uv sync  # Installs dependencies from pyproject.toml
 ```
 
-Create a `.env` file in the backend directory with your database credentials:
+Create a `.env` file in the backend directory with your database credentials and API keys:
 
 ```env
 DATABASE_URL=your_neon_database_url_here
 BETTER_AUTH_SECRET=your_better_auth_secret_here
+OPENAI_API_KEY=your_openai_api_key_here
+GEMINI_API_KEY=your_gemini_api_key_here
+COHERE_API_KEY=your_cohere_api_key_here
 ```
 
 ### 3. Frontend Setup
@@ -110,12 +113,20 @@ docker-compose up --build
 
 All endpoints require JWT authentication in the Authorization header: `Authorization: Bearer <token>`
 
+### Task Management Endpoints
 - `GET /api/{user_id}/tasks` - List all tasks for user
 - `POST /api/{user_id}/tasks` - Create new task
 - `GET /api/{user_id}/tasks/{id}` - Get task details
 - `PUT /api/{user_id}/tasks/{id}` - Update task
 - `DELETE /api/{user_id}/tasks/{id}` - Delete task
 - `PATCH /api/{user_id}/tasks/{id}/complete` - Toggle completion
+
+### AI Chatbot Endpoints
+- `POST /api/chat` - Send message to AI chatbot with MCP tools integration
+- `POST /api/conversations` - Create new conversation
+- `GET /api/conversations/{user_id}` - Get user's conversations
+- `POST /api/messages` - Send message in a conversation
+- `GET /api/messages/{conversation_id}` - Get messages in a conversation
 
 ## Development
 
@@ -157,3 +168,5 @@ hackathon-todo/
 - Spec-Driven Development with reference to @specs/ files
 - Monorepo Structure Compliance with exact directory structure
 - Type Safety Enforcement with TypeScript strict and Python type hints
+- AI Integration Best Practices with multiple LLM support
+- MCP Tools Standard Compliance for enhanced AI capabilities
