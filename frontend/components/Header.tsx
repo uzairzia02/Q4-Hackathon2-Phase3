@@ -15,7 +15,7 @@ const Header: React.FC = () => {
 
   // Show welcome message when user logs in and redirect after delay
   useEffect(() => {
-    if (state.user && router.pathname !== '/tasks') {
+    if (state.user && router.pathname !== '/tasks' && router.pathname !== '/chat') {
       setShowWelcome(true);
 
       // Set timer to redirect to tasks page after 5-7 seconds
@@ -58,12 +58,20 @@ const Header: React.FC = () => {
                 Home
               </Link>
               {state.user && (
-                <Link
-                  href="/tasks"
-                  className="text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 px-3 py-2 rounded-md text-sm font-medium"
-                >
-                  My Tasks
-                </Link>
+                <>
+                  <Link
+                    href="/tasks"
+                    className="text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 px-3 py-2 rounded-md text-sm font-medium"
+                  >
+                    My Tasks
+                  </Link>
+                  <Link
+                    href="/chat"
+                    className="text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 px-3 py-2 rounded-md text-sm font-medium"
+                  >
+                    Chat
+                  </Link>
+                </>
               )}
               <Link
                 href="/about"

@@ -1,87 +1,61 @@
-"""
-Logging utilities for the hackathon-todo application.
-"""
-
 import logging
 from datetime import datetime
-import os
-
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
-    handlers=[
-        logging.FileHandler("app.log"),
-        logging.StreamHandler()
-    ]
-)
-
-# Create loggers for different purposes
-app_logger = logging.getLogger("app")
-security_logger = logging.getLogger("security")
-audit_logger = logging.getLogger("audit")
-
-# Set security logger to a higher level
-security_logger.setLevel(logging.WARNING)
+from typing import Any, Dict
 
 
-def log_security_event(event_type: str, user_id: str = None, ip_address: str = None, details: str = None):
+# Set up logging configuration
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+
+def log_chat_operation(
+    user_id: str, 
+    operation: str, 
+    details: Dict[str, Any] = None,
+    conversation_id: int = None
+):
     """
-    Log a security-related event.
-    
-    Args:
-        event_type: Type of security event (e.g., "login_attempt", "failed_auth", "data_access")
-        user_id: ID of the user involved in the event
-        ip_address: IP address of the request
-        details: Additional details about the event
+    Log chat operations with relevant details
     """
-    message = f"SECURITY_EVENT: {event_type}"
-    if user_id:
-        message += f" | USER_ID: {user_id}"
-    if ip_address:
-        message += f" | IP: {ip_address}"
-    if details:
-        message += f" | DETAILS: {details}"
+    timestamp = datetime.utcnow().isoformat()
     
-    security_logger.warning(message)
+    log_data = {
+        "timestamp": timestamp,
+        "user_id": user_id,
+        "operation": operation,
+        "conversation_id": conversation_id,
+        "details": details
+    }
+    
+    logger.info(f"CHAT_OPERATION: {log_data}")
 
 
-def log_user_action(action: str, user_id: str, resource: str = None, details: str = None):
+def log_tool_call(
+    user_id: str,
+    tool_name: str,
+    arguments: Dict[str, Any],
+    result: Any,
+    conversation_id: int = None
+):
     """
-    Log a user action for audit purposes.
-    
-    Args:
-        action: The action performed (e.g., "create_task", "update_task", "delete_task")
-        user_id: ID of the user performing the action
-        resource: The resource being acted upon
-        details: Additional details about the action
+    Log tool calls made by the AI agent
     """
-    message = f"AUDIT: User {user_id} performed '{action}'"
-    if resource:
-        message += f" on resource '{resource}'"
-    if details:
-        message += f" | DETAILS: {details}"
+    timestamp = datetime.utcnow().isoformat()
     
-    audit_logger.info(message)
+    log_data = {
+        "timestamp": timestamp,
+        "user_id": user_id,
+        "conversation_id": conversation_id,
+        "tool_name": tool_name,
+        "arguments": arguments,
+        "result": result
+    }
+    
+    logger.info(f"TOOL_CALL: {log_data}")
 
 
-def log_api_request(endpoint: str, method: str, user_id: str = None, status_code: int = None, response_time: float = None):
+def log_error(error: Exception, context: str = ""):
     """
-    Log an API request.
-    
-    Args:
-        endpoint: The API endpoint that was called
-        method: The HTTP method used
-        user_id: ID of the user making the request
-        status_code: The HTTP status code returned
-        response_time: Time taken to process the request in seconds
+    Log errors with context
     """
-    message = f"API_REQUEST: {method} {endpoint}"
-    if user_id:
-        message += f" | USER_ID: {user_id}"
-    if status_code:
-        message += f" | STATUS: {status_code}"
-    if response_time:
-        message += f" | TIME: {response_time:.3f}s"
-    
-    app_logger.info(message)
+    logger.error(f"ERROR in {context}: {str(error)}", exc_info=True)

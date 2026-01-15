@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python test_mcp_tools.py)",
+      "Bash(uv pip list)",
+      "Bash(uv pip install sqlmodel)",
+      "Bash(uv pip install fastapi)",
+      "Bash(python simple_test.py)"
+    ]
+  }
+}

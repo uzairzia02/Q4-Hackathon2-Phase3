@@ -56,7 +56,7 @@ const authReducer = (state: AuthState, action: AuthAction): AuthState => {
     case 'REGISTER_SUCCESS':
       // Store token in localStorage (in a real app, consider more secure storage)
       if (typeof window !== 'undefined') {
-        localStorage.setItem('auth-token', action.payload.token);
+        localStorage.setItem('auth_token', action.payload.token);
       }
       return {
         ...state,
@@ -75,7 +75,7 @@ const authReducer = (state: AuthState, action: AuthAction): AuthState => {
     case 'LOGOUT':
       // Remove token from localStorage
       if (typeof window !== 'undefined') {
-        localStorage.removeItem('auth-token');
+        localStorage.removeItem('auth_token');
       }
       return {
         ...state,
@@ -104,7 +104,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   // Check for existing token on initial load
   useEffect(() => {
-    const token = typeof window !== 'undefined' ? localStorage.getItem('auth-token') : null;
+    const token = typeof window !== 'undefined' ? localStorage.getItem('auth_token') : null;
     if (token) {
       // In a real app, you'd validate the token and get user info
       // For now, we'll just set the token

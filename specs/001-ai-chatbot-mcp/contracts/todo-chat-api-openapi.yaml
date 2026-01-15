@@ -1,0 +1,136 @@
+openapi: 3.0.1
+info:
+  title: AI Chatbot API
+  description: API for the AI Chatbot with MCP Tools Integration feature
+  version: 1.0.0
+paths:
+  /api/{user_id}/chat:
+    post:
+      summary: Send a message to the AI chatbot
+      description: Allows authenticated users to send natural language messages to the AI chatbot and receive intelligent responses that may include task management operations.
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          description: The unique identifier of the authenticated user
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                conversation_id:
+                  type: integer
+                  description: The ID of an existing conversation to continue. If omitted, a new conversation will be created.
+                  example: 123
+                message:
+                  type: string
+                  description: The natural language message from the user to be processed by the AI agent.
+                  example: "Add a task to buy groceries"
+              required:
+                - message
+      responses:
+        '200':
+          description: Successful response from the AI chatbot
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  conversation_id:
+                    type: integer
+                    description: The ID of the conversation (either the provided one or newly created)
+                    example: 123
+                  response:
+                    type: string
+                    description: The AI-generated response to the user's message
+                    example: "I've added the task 'buy groceries' to your list."
+                  tool_calls:
+                    type: array
+                    description: Array of MCP tools that were called as a result of processing the message, including their arguments and results
+                    items:
+                      type: object
+                      properties:
+                        name:
+                          type: string
+                          description: The name of the tool that was called
+                          example: "add_task"
+                        arguments:
+                          type: object
+                          description: The arguments passed to the tool
+                          example:
+                            user_id: "user-123"
+                            title: "buy groceries"
+                            description: null
+                        result:
+                          type: object
+                          description: The result returned by the tool
+                          example:
+                            id: 456
+                            title: "buy groceries"
+                            completed: false
+        '400':
+          description: Bad request - request body is malformed or missing required fields
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized - JWT token is missing, invalid, expired, or user_id doesn't match authenticated user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found - conversation_id provided but doesn't exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Unprocessable Entity - message content is empty or invalid, or conversation doesn't belong to user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Too Many Requests - user has exceeded the rate limit
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal Server Error - OpenAI API unavailable, database operations failed, or MCP tools failed to execute
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - BearerAuth: []
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          description: A description of the error that occurred
+          example: "Invalid JWT token"
+        code:
+          type: string
+          description: A machine-readable error code
+          example: "INVALID_JWT"
+        details:
+          type: object
+          description: Additional details about the error (optional)
+          example:
+            expected_user_id: "user-123"
+            authenticated_user_id: "user-456"

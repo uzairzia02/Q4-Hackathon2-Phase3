@@ -19,7 +19,7 @@ interface ApiResponse<T> {
 const getAuthToken = (): string | null => {
   // In a real app, you'd get this from your auth context, cookies, or local storage
   if (typeof window !== 'undefined') {
-    return localStorage.getItem('auth-token');
+    return localStorage.getItem('auth_token');
   }
   return null;
 };
@@ -100,7 +100,7 @@ export const authApi = {
       const data = await response.json();
       // Store the token in localStorage
       if (typeof window !== 'undefined') {
-        localStorage.setItem('auth-token', data.access_token);
+        localStorage.setItem('auth_token', data.access_token);
       }
       return { data };
     } catch (error) {
@@ -130,7 +130,7 @@ export const authApi = {
       const data = await response.json();
       // Store the token in localStorage
       if (typeof window !== 'undefined') {
-        localStorage.setItem('auth-token', data.access_token);
+        localStorage.setItem('auth_token', data.access_token);
       }
       return { data };
     } catch (error) {

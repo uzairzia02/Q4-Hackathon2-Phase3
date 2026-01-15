@@ -1,7 +1,7 @@
 from sqlmodel import Session, select
 from typing import List, Optional
-from backend.models import Task, TaskCreate, TaskUpdate, User
-from backend.utils.errors import TaskNotFoundError, UserNotFoundError, ForbiddenError, ValidationError
+from models import Task, TaskCreate, TaskUpdate, User
+from utils.errors import TaskNotFoundError, UserNotFoundError, ForbiddenError, ValidationError
 from datetime import datetime
 
 

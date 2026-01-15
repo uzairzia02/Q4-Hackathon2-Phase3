@@ -6,10 +6,10 @@ This module implements user registration, login, and JWT token verification endp
 
 from fastapi import APIRouter, Depends, HTTPException, status, Request
 from sqlmodel import SQLModel, Session
-from backend.db import get_session
-from backend.models import User
-from backend.auth import verify_password, get_password_hash, create_access_token
-from backend.utils.rate_limiter import rate_limit
+from db import get_session
+from models import User
+from auth import verify_password, get_password_hash, create_access_token
+from utils.rate_limiter import rate_limit
 from datetime import timedelta
 from typing import Optional
 import uuid
@@ -66,27 +66,45 @@ def login(request: Request, user_data: UserLogin, session: Session = Depends(get
     """
     Login a user and return JWT token.
     """
-    # Find user by email
-    user = session.query(User).filter(User.email == user_data.email).first()
-    if not user:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Incorrect email or password",
-            headers={"WWW-Authenticate": "Bearer"},
+    try:
+        # Find user by email
+        user = session.query(User).filter(User.email == user_data.email).first()
+        if not user:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Incorrect email or password",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+
+        # Verify the password
+        print(f"Verifying password for user: {user.email}")
+        password_verified = verify_password(user_data.password, user.hashed_password)
+        print(f"Password verification result: {password_verified}")
+
+        if not password_verified:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Incorrect email or password",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+
+        # Create access token
+        access_token_expires = timedelta(minutes=60 * 24 * 7)  # 7 days
+        access_token = create_access_token(
+            data={"sub": user.id}, expires_delta=access_token_expires
         )
 
-    # Verify the password
-    if not verify_password(user_data.password, user.hashed_password):
+        print(f"Login successful for user: {user.email}")
+        return {"access_token": access_token, "token_type": "bearer"}
+    except HTTPException:
+        # Re-raise HTTP exceptions
+        raise
+    except Exception as e:
+        # Log the error for debugging
+        print(f"Error during login: {str(e)}")
+        import traceback
+        traceback.print_exc()
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Incorrect email or password",
-            headers={"WWW-Authenticate": "Bearer"},
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="An error occurred during login"
         )
-
-    # Create access token
-    access_token_expires = timedelta(minutes=60 * 24 * 7)  # 7 days
-    access_token = create_access_token(
-        data={"sub": user.id}, expires_delta=access_token_expires
-    )
-
-    return {"access_token": access_token, "token_type": "bearer"}
