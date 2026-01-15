@@ -1,14 +1,19 @@
 from fastapi import APIRouter, Depends, HTTPException, status, Request
+from pydantic import BaseModel
 from sqlmodel import Session
 from typing import List, Optional
-from backend.db import get_session
-from backend.models import Task, TaskCreate, TaskUpdate
-from backend.services.task_service import (
+from db import get_session
+from models import Task, TaskCreate, TaskUpdate
+from services.task_service import (
     create_task, get_tasks, get_task_by_id, update_task,
     delete_task, toggle_task_completion
 )
-from backend.middleware.auth import JWTBearer, verify_user_id_match
-from backend.utils.errors import TaskNotFoundError, ForbiddenError
+from middleware.auth import JWTBearer, verify_user_id_match
+from utils.errors import TaskNotFoundError, ForbiddenError
+
+
+class TaskCompletionRequest(BaseModel):
+    completed: bool
 
 router = APIRouter(
     prefix="/api/{user_id}/tasks",
@@ -114,7 +119,7 @@ def toggle_completion_status(
     request: Request,
     user_id: str,
     task_id: int,
-    completed: bool,
+    task_completion_request: TaskCompletionRequest,
     session: Session = Depends(get_session)
 ):
     """
@@ -124,4 +129,4 @@ def toggle_completion_status(
     if not verify_user_id_match(request.state.user_id, user_id):
         raise ForbiddenError()
 
-    return toggle_task_completion(session=session, task_id=task_id, user_id=user_id, completed=completed)
+    return toggle_task_completion(session=session, task_id=task_id, user_id=user_id, completed=task_completion_request.completed)
